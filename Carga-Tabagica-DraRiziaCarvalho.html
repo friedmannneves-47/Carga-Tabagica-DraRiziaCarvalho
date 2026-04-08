@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carga Tabágica — Dra. Rízia Carvalho · Cardiologista</title>
+<style>
+:root{
+  --font-d:'Impact','Arial Black',sans-serif;
+  --font-b:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+  --font-m:'Consolas','SF Mono','Courier New',monospace;
+  --bg:#0a0a0f; --sur:#12121a; --su2:#1a1a26;
+  --red:#e63946; --ora:#f4a261; --yel:#ffd166;
+  --grn:#06d6a0; --blu:#118ab2;
+  --whi:#f0eff4; --mut:#888899;
+  --bdr:rgba(255,255,255,0.07);
+  --gold:#c9a44a; --gold2:#8a6b22;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--whi);font-family:var(--font-b);overflow:hidden}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:3px;background:var(--red);transition:width .4s ease;z-index:300}
+
+/* DECK */
+#deck{width:100%;height:100vh;position:relative;overflow:hidden}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:40px 56px 80px;
+  opacity:0;transform:translateX(60px);
+  transition:opacity .4s cubic-bezier(.4,0,.2,1),transform .4s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:all}
+.slide.exit{opacity:0;transform:translateX(-60px)}
+
+/* CREDENTIALS STRIP — shown on all slides */
+#cred-strip{
+  position:fixed;bottom:72px;right:20px;
+  display:flex;align-items:center;gap:8px;
+  background:rgba(10,10,15,.85);backdrop-filter:blur(10px);
+  border:1px solid rgba(201,164,74,.3);border-radius:8px;
+  padding:6px 12px;z-index:200;
+}
+#cred-strip .rc-monogram{font-family:var(--font-d);font-size:18px;color:var(--red);line-height:1;letter-spacing:-1px}
+#cred-strip .rc-name{font-family:var(--font-b);font-size:10px;color:var(--gold);font-weight:600;line-height:1.3}
+#cred-strip .rc-crm{font-family:var(--font-m);font-size:9px;color:var(--mut);letter-spacing:1px}
+
+/* NAV */
+#nav{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:12px;
+  background:rgba(18,18,26,.92);border:1px solid var(--bdr);
+  border-radius:100px;padding:9px 20px;z-index:200;backdrop-filter:blur(14px)}
+#nav button{background:none;border:none;cursor:pointer;color:var(--mut);font-size:17px;padding:3px 7px;transition:color .2s}
+#nav button:hover{color:var(--whi)}
+#sc{font-family:var(--font-m);font-size:11px;color:var(--mut);min-width:52px;text-align:center}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--su2);border:1px solid var(--mut);cursor:pointer;transition:all .2s}
+.dot.on{background:var(--red);border-color:var(--red);transform:scale(1.5)}
+
+/* SHARED HEADER */
+.shdr{width:100%;display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.shdr-n{font-family:var(--font-m);font-size:11px;color:var(--mut);letter-spacing:2px;flex-shrink:0}
+.shdr-t{font-family:var(--font-d);font-size:clamp(20px,2.6vw,36px);color:var(--whi);letter-spacing:1px}
+.shdr-t b{color:var(--red)}
+.shdr-l{flex:1;height:1px;background:var(--bdr)}
+
+/* ═══ S1 COVER ═══ */
+.s1bg{position:absolute;inset:0;overflow:hidden;z-index:0}
+.s1bg::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 60% 40%,#3a0a0e 0%,transparent 70%),
+             radial-gradient(ellipse 40% 40% at 20% 80%,#0d1a3a 0%,transparent 60%)}
+.sml{position:absolute;width:2px;border-radius:2px;
+  background:linear-gradient(to top,transparent,rgba(230,57,70,.35),transparent);
+  animation:smokeUp 5s ease-in-out infinite}
+@keyframes smokeUp{0%{transform:scaleY(0);opacity:0}30%{opacity:1}100%{transform:scaleY(1) translateX(12px);opacity:0}}
+.s1w{position:relative;z-index:1;text-align:center;max-width:800px}
+.s1badge{display:inline-block;font-family:var(--font-m);font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--red);border:1px solid var(--red);padding:5px 14px;border-radius:4px;margin-bottom:24px}
+.s1t{font-family:var(--font-d);font-size:clamp(56px,8.5vw,108px);line-height:.9;letter-spacing:2px}
+.s1t b{color:var(--red)}
+.s1sub{font-size:16px;font-weight:300;color:var(--mut);margin-top:18px;line-height:1.7;max-width:540px;margin-left:auto;margin-right:auto}
+/* doctor card on cover */
+.s1doc{
+  margin-top:32px;display:inline-flex;align-items:center;gap:14px;
+  background:rgba(201,164,74,.08);border:1px solid rgba(201,164,74,.3);
+  border-radius:10px;padding:12px 20px;
+}
+.s1doc-mono{font-family:var(--font-d);font-size:28px;color:var(--red);line-height:1;letter-spacing:-1px}
+.s1doc-name{font-size:15px;font-weight:600;color:var(--gold);text-align:left;line-height:1.4}
+.s1doc-spec{font-family:var(--font-m);font-size:10px;color:var(--mut);letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+
+/* ═══ S2 PERCEPÇÃO ═══ */
+.s2g{display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:900px;position:relative}
+.pc{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:28px 24px;position:relative;overflow:hidden}
+.pc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.cg::before{background:var(--grn)}.cr::before{background:var(--red)}
+.pico{font-size:40px;margin-bottom:12px}
+.plb{font-family:var(--font-m);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.cg .plb{color:var(--grn)}.cr .plb{color:var(--red)}
+.ptt{font-family:var(--font-d);font-size:30px;line-height:1.1;margin-bottom:8px;letter-spacing:1px}
+.ptx{font-size:13px;line-height:1.7;color:var(--mut)}
+.vsb{width:52px;height:52px;border-radius:50%;background:var(--red);color:var(--whi);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-size:24px;
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  box-shadow:0 0 32px rgba(230,57,70,.55);z-index:10}
+
+/* ═══ S3 ANATOMIA ═══ */
+.anaw{display:flex;gap:48px;align-items:center;width:100%;max-width:900px}
+.vapedv{width:50px;border-radius:24px;border:2px solid rgba(255,255,255,.13);overflow:hidden;background:var(--su2)}
+.vapt{width:100%;height:20px;background:#2a2a3a;border-radius:22px 22px 0 0;display:flex;align-items:center;justify-content:center}
+.vapt::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--blu);box-shadow:0 0 6px var(--blu)}
+.vapl{width:100%;background:linear-gradient(to bottom,rgba(244,162,97,.6),rgba(230,57,70,.4));position:relative}
+.vapl::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:rgba(255,255,255,.26);animation:lsh 2s ease-in-out infinite}
+@keyframes lsh{0%,100%{opacity:.3}50%{opacity:.8}}
+.vapeb{width:100%;height:16px;background:#222230;border-radius:0 0 22px 22px}
+.str{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid var(--bdr)}
+.str:last-child{border-bottom:none}
+.stn{font-family:var(--font-d);font-size:42px;line-height:1;flex-shrink:0;min-width:100px}
+.snn{font-family:var(--font-m);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.snd{font-size:13px;line-height:1.6}
+
+/* ═══ S4/5 FÓRMULAS ═══ */
+.cst{width:100%;max-width:800px}
+.fb{background:var(--sur);border:1px solid var(--bdr);border-left:4px solid var(--ora);
+  border-radius:10px;padding:24px 28px;font-family:var(--font-m);margin-bottom:18px}
+.fl{display:flex;align-items:center;gap:9px;font-size:14px;margin:7px 0;flex-wrap:wrap}
+.fv{color:var(--ora);font-size:17px;font-weight:600}
+.fo{color:var(--mut)}
+.ff{color:var(--mut);font-size:11px}
+.fr{color:var(--red);font-size:24px;font-weight:600;border:2px solid var(--red);border-radius:6px;
+  padding:3px 12px;display:inline-block;margin-top:5px;box-shadow:0 0 16px rgba(230,57,70,.3)}
+.fex{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fch{background:var(--su2);border-radius:8px;padding:12px 16px;border:1px solid var(--bdr)}
+.fch strong{display:block;font-family:var(--font-m);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ora);margin-bottom:4px}
+.fch span{font-size:12px;color:var(--mut);line-height:1.5}
+.tbar{display:flex;height:46px;border-radius:9px;overflow:hidden;margin:20px 0}
+.ts{flex:1;display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:10px;border-right:1px solid rgba(0,0,0,.3)}
+.ts:last-child{border-right:none}
+.ts.hl{background:var(--red)!important;flex:1.4;box-shadow:0 0 16px rgba(230,57,70,.5)}
+
+/* ═══ S6 CONVERSÃO ═══ */
+.cvr{display:flex;align-items:center;gap:28px;width:100%;max-width:900px}
+.cb{flex:1;background:var(--sur);border:1px solid var(--bdr);border-radius:13px;padding:26px 22px;text-align:center}
+.cb.hl{border-color:var(--red);box-shadow:0 0 32px rgba(230,57,70,.18)}
+.cci{font-size:42px;margin-bottom:12px}
+.ccv{font-family:var(--font-d);font-size:46px;line-height:1;margin-bottom:5px;letter-spacing:1px}
+.ccu{font-family:var(--font-m);font-size:10px;color:var(--mut);letter-spacing:2px}
+.ccd{font-size:12px;color:var(--mut);margin-top:9px;line-height:1.6}
+.car{font-size:30px;color:var(--red);flex-shrink:0;animation:pls 1.5s ease-in-out infinite}
+@keyframes pls{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.cf{width:100%;max-width:900px;background:var(--sur);border:1px solid var(--bdr);
+  border-top:3px solid var(--yel);border-radius:9px;padding:14px 24px;
+  font-family:var(--font-m);font-size:12px;color:var(--mut);line-height:1.8;margin-top:18px}
+.cf span{color:var(--yel)}
+
+/* ═══ S7 IMPACTO ═══ */
+.impw{width:100%;max-width:900px}
+.imph{display:flex;gap:40px;align-items:flex-end;margin:24px 0}
+.pkst{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+.pki{background:linear-gradient(135deg,#c9a44a,#7a5c18);border:1px solid rgba(255,255,255,.13);
+  border-radius:4px;width:58px;height:26px;display:flex;align-items:center;justify-content:center;
+  font-size:7px;color:rgba(255,255,255,.5);font-family:var(--font-m);position:relative;overflow:hidden}
+.pki::before{content:'';position:absolute;inset:0;background:linear-gradient(to right,transparent,rgba(255,255,255,.06),transparent)}
+.pkr{background:linear-gradient(135deg,#e63946,#7a1422)!important;animation:pkgl 2s ease-in-out infinite}
+@keyframes pkgl{0%,100%{box-shadow:0 0 6px rgba(230,57,70,.3)}50%{box-shadow:0 0 16px rgba(230,57,70,.8)}}
+.imn{font-family:var(--font-d);font-size:clamp(64px,8.5vw,106px);line-height:.9;color:var(--red);text-shadow:0 0 48px rgba(230,57,70,.4)}
+.iml{font-size:14px;color:var(--mut);margin-top:9px;line-height:1.7}
+.wb{background:rgba(230,57,70,.09);border:1px solid rgba(230,57,70,.26);border-radius:8px;
+  padding:14px 20px;font-family:var(--font-m);font-size:11px;color:var(--ora);line-height:1.8;margin-top:18px}
+
+/* ═══ S8 CALCULADORA ═══ */
+.cla{width:100%;max-width:940px;display:grid;grid-template-columns:1fr 1.3fr;gap:18px;
+  height:calc(100vh - 128px);max-height:540px;align-items:stretch}
+.cli{background:var(--sur);border:1px solid var(--bdr);border-radius:13px;padding:22px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.clo{background:var(--sur);border:1px solid rgba(230,57,70,.3);border-radius:13px;padding:20px;
+  display:flex;flex-direction:column;overflow:hidden}
+.ig{margin-bottom:16px}.ig:last-child{margin-bottom:0}
+.il{font-family:var(--font-m);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:5px;display:block}
+.ir{display:flex;align-items:center;gap:9px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;outline:none;background:var(--su2);cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--red);cursor:pointer;box-shadow:0 0 6px rgba(230,57,70,.5);transition:transform .1s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.25)}
+.sv{font-family:var(--font-d);font-size:24px;min-width:62px;text-align:right;color:var(--ora);letter-spacing:1px}
+.su{font-family:var(--font-m);font-size:10px;color:var(--mut);min-width:26px}
+.lkf{display:flex;align-items:center;gap:9px;background:rgba(6,214,160,.07);
+  border:1px solid rgba(6,214,160,.28);border-radius:7px;padding:9px 12px}
+.lkv{font-family:var(--font-d);font-size:26px;color:var(--grn);letter-spacing:1px;line-height:1}
+.lks{font-family:var(--font-m);font-size:9px;color:var(--mut);letter-spacing:1px;margin-top:2px}
+.osp{display:flex;gap:8px;margin-bottom:10px;flex-shrink:0}
+.om{background:var(--su2);border-radius:9px;padding:11px 12px;flex:1;border:1px solid var(--bdr)}
+.om.dg{border-color:rgba(230,57,70,.35)}
+.on2{font-family:var(--font-m);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.ov{font-family:var(--font-d);font-size:26px;line-height:1;letter-spacing:1px}
+.os{font-size:10px;color:var(--mut);margin-top:3px}
+.svr{display:flex;align-items:center;gap:9px;margin-bottom:10px;flex-shrink:0}
+.sbar{flex:1;height:6px;border-radius:3px;background:var(--su2);overflow:hidden}
+.sfil{height:100%;border-radius:3px;background:linear-gradient(to right,var(--grn),var(--yel),var(--ora),var(--red));transition:width .45s ease}
+.slb{font-family:var(--font-m);font-size:10px;min-width:140px;text-align:right;font-weight:600}
+.czn{flex:1;overflow-y:auto;overflow-x:hidden;border-radius:7px;background:var(--su2);border:1px solid var(--bdr);position:relative}
+.czn::-webkit-scrollbar{width:3px}
+.czn::-webkit-scrollbar-thumb{background:var(--red);border-radius:3px}
+#cc{display:block}
+.clg{position:sticky;bottom:0;padding:4px 7px;background:rgba(26,26,38,.88);
+  font-family:var(--font-m);font-size:9px;color:rgba(136,136,153,.55);text-align:right;pointer-events:none}
+
+/* ═══ S9 CLÍNICO ═══ */
+.scg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:900px}
+.scc{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;padding:22px 18px;border-top:3px solid var(--red)}
+.scc:nth-child(2){border-top-color:var(--ora)}.scc:nth-child(3){border-top-color:var(--yel)}
+.scn{font-family:var(--font-d);font-size:40px;line-height:1;margin-bottom:6px;letter-spacing:1px}
+.scc:nth-child(1) .scn{color:var(--red)}.scc:nth-child(2) .scn{color:var(--ora)}.scc:nth-child(3) .scn{color:var(--yel)}
+.scm{font-family:var(--font-m);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:7px}
+.sct{font-size:12px;color:var(--mut);line-height:1.6}
+.schr{width:100%;max-width:900px;border:none;border-top:1px solid var(--bdr);margin:14px 0}
+.scnt{font-size:12px;color:var(--mut);line-height:1.7;max-width:800px;text-align:center}
+.scnt strong{color:var(--ora)}
+
+/* ═══ S10 CONCLUSÃO ═══ */
+.fnbg{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,#2a0508 0%,transparent 70%)}
+.fnw{position:relative;z-index:1;text-align:center;max-width:800px}
+.fni{font-size:54px;margin-bottom:18px}
+.fnt{font-family:var(--font-d);font-size:clamp(40px,6vw,84px);line-height:.92;letter-spacing:2px;margin-bottom:18px}
+.fnt b{color:var(--red)}
+.fntx{font-size:15px;color:var(--mut);line-height:1.8;margin-bottom:28px}
+.tkr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:28px}
+.tk{background:var(--sur);border:1px solid var(--bdr);border-radius:8px;padding:10px 16px;font-size:12px;display:flex;align-items:center;gap:7px}
+.tki{font-size:16px}
+.fnrf{font-family:var(--font-m);font-size:10px;color:var(--mut);opacity:.42;letter-spacing:1px}
+
+
+
+/* ═══ S12 AUTOR ═══ */
+.authslide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.authcard{
+  background:var(--sur);
+  border:1px solid rgba(201,164,74,.35);
+  border-radius:20px;padding:40px 48px;
+  max-width:680px;width:100%;text-align:center;
+  position:relative;overflow:hidden;
+}
+.authcard::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(201,164,74,.06) 0%,transparent 70%)}
+.auth-monogram{font-family:var(--font-d);font-size:72px;color:var(--red);line-height:1;
+  letter-spacing:-3px;text-shadow:0 0 40px rgba(230,57,70,.3);margin-bottom:12px}
+.auth-name{font-size:26px;font-weight:700;color:var(--gold);margin-bottom:6px;letter-spacing:.5px}
+.auth-spec{font-family:var(--font-m);font-size:12px;color:var(--whi);letter-spacing:4px;text-transform:uppercase;margin-bottom:4px}
+.auth-crm{font-family:var(--font-m);font-size:11px;color:var(--mut);letter-spacing:2px;margin-bottom:24px}
+.auth-divider{width:60px;height:2px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:0 auto 24px}
+.auth-bio{font-size:14px;color:var(--mut);line-height:1.8;max-width:480px;margin:0 auto}
+.auth-bio strong{color:var(--whi)}
+.auth-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.auth-tag{background:var(--su2);border:1px solid var(--bdr);border-radius:20px;
+  padding:5px 14px;font-family:var(--font-m);font-size:10px;color:var(--mut);letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<!-- CREDENTIALS STRIP (fixed, all slides) -->
+<div id="cred-strip">
+  <div class="rc-monogram">RC</div>
+  <div>
+    <div class="rc-name">Dra. Rízia Carvalho</div>
+    <div class="rc-crm">CARDIOLOGISTA · CRM-MT 6582</div>
+  </div>
+</div>
+
+<div id="deck">
+
+<!-- ══ S1 CAPA ══ -->
+<div class="slide active" id="s1">
+  <div class="s1bg">
+    <div class="sml" style="left:12%;height:200px;animation-delay:0s;animation-duration:5s"></div>
+    <div class="sml" style="left:33%;height:160px;animation-delay:1.3s;animation-duration:4s"></div>
+    <div class="sml" style="left:62%;height:220px;animation-delay:.6s;animation-duration:6s"></div>
+    <div class="sml" style="left:82%;height:140px;animation-delay:2.1s;animation-duration:4.5s"></div>
+  </div>
+  <div class="s1w">
+    <div class="s1badge">⚠️ Masterclass · Tabagismo &amp; VAPE</div>
+    <div class="s1t">CARGA<br><b>TABÁGICA</b></div>
+    <div class="s1sub">Como calcular a quantidade real de nicotina no VAPE e converter para a equivalência em cigarros convencionais.</div>
+    <div class="s1doc">
+      <div class="s1doc-mono">RC</div>
+      <div>
+        <div class="s1doc-name">Dra. Rízia Carvalho Neves</div>
+        <div class="s1doc-spec">Cardiologista · CRM-MT 6582</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S2 PERCEPÇÃO ══ -->
+<div class="slide" id="s2">
+  <div class="shdr" style="max-width:900px;width:100%"><span class="shdr-n">02 /</span><span class="shdr-t">O <b>Problema</b> da Percepção</span><div class="shdr-l"></div></div>
+  <div class="s2g">
+    <div class="pc cg"><div class="pico">💨</div><div class="plb">Percepção do Paciente</div><div class="ptt">O VAPE parece inofensivo</div><div class="ptx">Pequeno, discreto, sem fumaça visível, sem cheiro forte. Muitos pacientes — e até profissionais — subestimam drasticamente a carga de nicotina entregue.</div></div>
+    <div class="vsb">VS</div>
+    <div class="pc cr"><div class="pico">☠️</div><div class="plb">Realidade Clínica</div><div class="ptt">A dose pode ser devastadora</div><div class="ptx">Um único dispositivo VAPE de 12 ml com 5% de nicotina pode conter o equivalente a <strong>6 maços de cigarro</strong> consumidos em apenas 5 dias.</div></div>
+  </div>
+</div>
+
+<!-- ══ S3 ANATOMIA ══ -->
+<div class="slide" id="s3">
+  <div class="shdr" style="max-width:900px;width:100%"><span class="shdr-n">03 /</span><span class="shdr-t">Anatomia do <b>Dispositivo</b></span><div class="shdr-l"></div></div>
+  <div class="anaw">
+    <div style="flex-shrink:0;width:86px;display:flex;flex-direction:column;align-items:center">
+      <div class="vapedv" style="height:200px"><div class="vapt"></div><div class="vapl" style="height:150px"></div><div class="vapeb"></div></div>
+      <div style="font-family:var(--font-m);font-size:10px;color:var(--mut);margin-top:11px;text-align:center">VAPE GENÉRICO<br>12 ML · 5%</div>
+    </div>
+    <div style="flex:1">
+      <div class="str"><div class="stn" style="color:var(--blu)">5%</div><div><div class="snn">Concentração de Nicotina</div><div class="snd">Cada <strong>1 ml</strong> contém <strong>50 mg de nicotina</strong>. Proporção-chave de todo cálculo.<br><small style="color:var(--mut);font-family:var(--font-m);font-size:11px">5% = 5 g/100 ml = 50 mg/ml</small></div></div></div>
+      <div class="str"><div class="stn" style="color:var(--ora)">12 ml</div><div><div class="snn">Volume Total do Líquido</div><div class="snd">Quantidade física no dispositivo. Junto à concentração, define o <strong>estoque total de nicotina</strong>.</div></div></div>
+      <div class="str"><div class="stn" style="color:var(--grn)">5 dias</div><div><div class="snn">Duração de Consumo</div><div class="snd">Tempo até esvaziar o dispositivo. Define o ritmo de absorção diária de nicotina.</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S4 CÁLCULO 1 ══ -->
+<div class="slide" id="s4">
+  <div class="shdr" style="max-width:800px;width:100%"><span class="shdr-n">04 /</span><span class="shdr-t">Passo 1 — Total de <b>Nicotina</b> no Dispositivo</span><div class="shdr-l"></div></div>
+  <div class="cst">
+    <div class="fb">
+      <div class="fl"><span class="ff">Regra de três simples:</span></div>
+      <div class="fl"><span class="fv">1 ml</span><span class="fo">→</span><span class="fv">50 mg</span><span class="ff">de nicotina</span></div>
+      <div class="fl"><span class="fv">12 ml</span><span class="fo">→</span><span class="fv">X mg</span></div>
+      <div style="margin-top:13px;padding-top:13px;border-top:1px solid var(--bdr)">
+        <div class="fl"><span class="ff">X = 12 × 50 =</span></div>
+        <div class="fl"><span class="fr">600 mg de nicotina no dispositivo</span></div>
+      </div>
+    </div>
+    <div class="fex">
+      <div class="fch"><strong>Como chegamos a 50 mg/ml?</strong><span>5% = 5 g por 100 ml = 5.000 mg ÷ 100 ml = <strong>50 mg por ml</strong>.</span></div>
+      <div class="fch"><strong>Por que isso importa?</strong><span>600 mg é a dose total que o usuário absorverá ao longo de toda a vida útil do dispositivo.</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S5 CÁLCULO 2 ══ -->
+<div class="slide" id="s5">
+  <div class="shdr" style="max-width:800px;width:100%"><span class="shdr-n">05 /</span><span class="shdr-t">Passo 2 — <b>Nicotina</b> por Dia</span><div class="shdr-l"></div></div>
+  <div class="cst">
+    <div class="fb" style="border-left-color:var(--yel)">
+      <div class="fl"><span class="fv">600 mg</span><span class="fo">total ÷</span><span class="fv">5 dias</span><span class="fo">=</span><span class="fr" style="border-color:var(--yel);color:var(--yel);box-shadow:0 0 16px rgba(255,209,102,.3)">120 mg / dia</span></div>
+    </div>
+    <div style="margin:18px 0;width:100%">
+      <div style="font-family:var(--font-m);font-size:10px;color:var(--mut);letter-spacing:2px;margin-bottom:9px">DISTRIBUIÇÃO DOS 5 DIAS DE CONSUMO</div>
+      <div class="tbar">
+        <div class="ts" style="background:rgba(6,214,160,.28)">D1</div>
+        <div class="ts" style="background:rgba(255,209,102,.28)">D2</div>
+        <div class="ts" style="background:rgba(244,162,97,.36)">D3</div>
+        <div class="ts" style="background:rgba(230,57,70,.36)">D4</div>
+        <div class="ts hl">D5 ✓</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:10px;color:var(--mut)">
+        <span>120 mg/dia</span><span>120 mg/dia</span><span>120 mg/dia</span><span>120 mg/dia</span><span style="color:var(--red)">120 mg/dia</span>
+      </div>
+    </div>
+    <div class="fex">
+      <div class="fch"><strong>Nicotina por dia</strong><span>120 mg/dia é a carga diária entregue ao organismo neste perfil de uso.</span></div>
+      <div class="fch"><strong>Fórmula universal</strong><span>Nicotina/dia = (Conc% × 10 × Volume_ml) ÷ Dias_de_uso</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S6 CONVERSÃO ══ -->
+<div class="slide" id="s6">
+  <div class="shdr" style="max-width:900px;width:100%"><span class="shdr-n">06 /</span><span class="shdr-t">Passo 3 — <b>Conversão</b> para Cigarros</span><div class="shdr-l"></div></div>
+  <div class="cvr">
+    <div class="cb"><div class="cci">💨</div><div class="ccv" style="color:var(--yel)">120 mg</div><div class="ccu">NICOTINA / DIA (VAPE)</div><div class="ccd">Dose diária absorvida pelo usuário no exemplo base.</div></div>
+    <div class="car">→</div>
+    <div class="cb"><div class="cci">📐</div><div class="ccv" style="color:var(--mut)">÷ 1 mg</div><div class="ccu">NICOTINA POR CIGARRO (BR)</div><div class="ccd">A ANVISA limita em <strong>1 mg de nicotina por cigarro</strong> no Brasil.</div></div>
+    <div class="car">→</div>
+    <div class="cb hl"><div class="cci">🚬</div><div class="ccv" style="color:var(--red)">120</div><div class="ccu">CIGARROS EQUIVALENTES / DIA</div><div class="ccd">O equivalente a <strong>120 cigarros por dia</strong>.</div></div>
+  </div>
+  <div class="cf">Fórmula: <span>cigarros equiv.</span> = nicotina/dia ÷ 1 mg &nbsp;→&nbsp; 120 ÷ 1 = <span>120 cigarros/dia</span> &nbsp;→&nbsp; 120 ÷ 20 = <span>6 maços/dia</span></div>
+</div>
+
+<!-- ══ S7 IMPACTO ══ -->
+<div class="slide" id="s7">
+  <div class="shdr" style="max-width:900px;width:100%"><span class="shdr-n">07 /</span><span class="shdr-t">O Impacto <b>Real</b></span><div class="shdr-l"></div></div>
+  <div class="impw">
+    <div class="imph">
+      <div><div class="pkst" id="pstack"></div><div style="font-family:var(--font-m);font-size:10px;color:var(--mut);text-align:center;margin-top:9px">MAÇOS / DIA</div></div>
+      <div style="flex:1">
+        <div class="imn">6</div>
+        <div style="font-family:var(--font-d);font-size:26px;color:var(--ora);letter-spacing:1px">MAÇOS POR DIA</div>
+        <div class="iml">O dispositivo VAPE de 12 ml com 5% de nicotina, consumido em 5 dias, entrega a mesma carga de nicotina que fumar <strong>6 maços de cigarros convencionais por dia</strong>.<br><br>Isso equivale a <strong>120 cigarros/dia</strong> ou <strong>600 cigarros nos 5 dias</strong> de uso.</div>
+      </div>
+    </div>
+    <div class="wb">⚠️ <strong>Atenção clínica:</strong> A absorção via VAPE não é 100% idêntica ao cigarro — a biodisponibilidade varia conforme tragadas e modelo. Este cálculo representa o <strong>teto máximo de exposição</strong>, útil para conscientização e rastreamento de dependência.</div>
+  </div>
+</div>
+
+<!-- ══ S8 CALCULADORA ══ -->
+<div class="slide" id="s8">
+  <div class="shdr" style="max-width:940px;width:100%"><span class="shdr-n">08 /</span><span class="shdr-t">Calculadora <b>Interativa</b></span><div class="shdr-l"></div></div>
+  <div class="cla">
+    <div class="cli">
+      <div style="font-family:var(--font-m);font-size:10px;color:var(--mut);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">PARÂMETROS DO DISPOSITIVO</div>
+      <div class="ig"><label class="il">Concentração de nicotina (%)</label><div class="ir"><input type="range" id="slC" min="0.5" max="10" step="0.5" value="5"><span class="sv" id="vC">5</span><span class="su">%</span></div></div>
+      <div class="ig"><label class="il">Volume do líquido (ml)</label><div class="ir"><input type="range" id="slV" min="1" max="30" step="1" value="12"><span class="sv" id="vV">12</span><span class="su">ml</span></div></div>
+      <div class="ig"><label class="il">Dias para consumir o dispositivo</label><div class="ir"><input type="range" id="slD" min="1" max="30" step="1" value="5"><span class="sv" id="vD">5</span><span class="su">dias</span></div></div>
+      <div class="ig" style="margin-bottom:0">
+        <label class="il">Nicotina por cigarro — padrão ANVISA</label>
+        <div class="lkf"><span style="font-size:16px">🔒</span><div><div class="lkv">1 mg</div><div class="lks">FIXO · RDC ANVISA 46/2009</div></div><div style="margin-left:auto;font-family:var(--font-m);font-size:9px;color:var(--mut);max-width:90px;line-height:1.5;text-align:right">Valor travado para evitar erros</div></div>
+      </div>
+    </div>
+    <div class="clo">
+      <div class="osp">
+        <div class="om"><div class="on2">Total</div><div class="ov" id="oT" style="color:var(--whi)">600 mg</div><div class="os">nicotina total</div></div>
+        <div class="om"><div class="on2">Por dia</div><div class="ov" id="oD" style="color:var(--ora)">120 mg</div><div class="os">dose diária</div></div>
+        <div class="om dg"><div class="on2">Cigarros/dia</div><div class="ov" id="oC" style="color:var(--red)">120</div><div class="os" id="oP">= 6,0 maços</div></div>
+      </div>
+      <div class="svr"><div class="sbar"><div class="sfil" id="sF" style="width:60%"></div></div><div class="slb" id="sL" style="color:var(--ora)">ALTO RISCO</div></div>
+      <div class="czn" id="czn"><canvas id="cc"></canvas><div class="clg" id="clg">cada linha = 1 maço (20 cigarros)</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ S9 CLÍNICO ══ -->
+<div class="slide" id="s9">
+  <div class="shdr" style="max-width:900px;width:100%"><span class="shdr-n">09 /</span><span class="shdr-t">Perspectiva <b>Clínica</b></span><div class="shdr-l"></div></div>
+  <div class="scg">
+    <div class="scc"><div class="scn">7x</div><div class="scm">Poder de dependência</div><div class="sct">O VAPE pode induzir dependência mais rapidamente que o cigarro, especialmente em adolescentes, pela entrega eficiente de nicotina em altas concentrações.</div></div>
+    <div class="scc"><div class="scn">≈50%</div><div class="scm">Usuários sem conhecimento da dose</div><div class="sct">A maioria dos usuários de VAPE desconhece a concentração real consumida, impossibilitando qualquer automonitoramento.</div></div>
+    <div class="scc"><div class="scn">FAGERSTRÖM</div><div class="scm">Avaliação de dependência</div><div class="sct">A carga tabágica complementa o Teste de Fagerström para quantificar objetivamente a dependência e planejar cessação e farmacoterapia.</div></div>
+  </div>
+  <hr class="schr">
+  <div class="scnt"><strong>Para médicos:</strong> use a carga tabágica para documentar em prontuário, justificar terapia de reposição de nicotina (TRN) e graduar a retirada. A <strong>carga tabágica em VAPE não tem limite regulatório de entrega efetiva</strong> — diferente do cigarro, onde a ANVISA regula o teor máximo por unidade.</div>
+</div>
+
+<!-- ══ S10 CONCLUSÃO ══ -->
+<div class="slide" id="s10">
+  <div class="fnbg"></div>
+  <div class="fnw">
+    <div class="fni">🚨</div>
+    <div class="fnt">O VAPE NÃO É <b>SEGURO</b></div>
+    <div class="fntx">A aparente inocuidade do dispositivo esconde uma das maiores cargas de nicotina já disponibilizadas de forma compacta. <strong>Conhecer os números é o primeiro passo para a mudança.</strong></div>
+    <div class="tkr">
+      <div class="tk"><span class="tki">🧮</span>Nicotina total = Conc% × 10 × Volume (ml)</div>
+      <div class="tk"><span class="tki">📅</span>Nicotina/dia = Total ÷ Dias de uso</div>
+      <div class="tk"><span class="tki">🚬</span>Cigarros equiv. = Nicotina/dia ÷ 1 mg</div>
+      <div class="tk"><span class="tki">📦</span>Maços/dia = Cigarros ÷ 20</div>
+    </div>
+    <div class="fnrf">ANVISA RDC 46/2009 · Limite máximo: 1 mg nicotina/cigarro no Brasil</div>
+  </div>
+</div>
+
+<!-- ══ S11 AUTORA ══ -->
+<div class="slide" id="s11">
+  <div class="shdr" style="max-width:700px;width:100%"><span class="shdr-n">11 /</span><span class="shdr-t"><b>Autora</b> do Material</span><div class="shdr-l"></div></div>
+  <div class="authcard">
+    <div class="auth-monogram">RC</div>
+    <div class="auth-name">Dra. Rízia Carvalho Neves</div>
+    <div class="auth-spec">Médica Cardiologista</div>
+    <div class="auth-crm">CRM-MT 6582</div>
+    <div class="auth-divider"></div>
+    <div class="auth-bio">
+      Material educativo desenvolvido para <strong>conscientização sobre tabagismo e uso de dispositivos eletrônicos de nicotina (VAPE)</strong>, voltado a pacientes e profissionais de saúde.<br><br>
+      O cálculo da carga tabágica é ferramenta essencial na avaliação clínica da dependência nicotínica e no planejamento individualizado da cessação do tabagismo.
+    </div>
+    <div class="auth-tags">
+      <div class="auth-tag">CARDIOLOGIA</div>
+      <div class="auth-tag">CESSAÇÃO DO TABAGISMO</div>
+      <div class="auth-tag">EDUCAÇÃO EM SAÚDE</div>
+      <div class="auth-tag">PREVENÇÃO CARDIOVASCULAR</div>
+    </div>
+  </div>
+</div>
+
+
+
+</div><!-- /deck -->
+
+<div id="nav">
+  <button onclick="go(-1)">&#8592;</button>
+  <div id="dots"></div>
+  <span id="sc">1 / 11</span>
+  <button onclick="go(1)">&#8594;</button>
+</div>
+
+<script>
+/* ══ DECK ══ */
+const slides=document.querySelectorAll('.slide');
+const N=slides.length; let cur=0;
+const dotsEl=document.getElementById('dots');
+const sc=document.getElementById('sc');
+const prog=document.getElementById('prog');
+slides.forEach((_,i)=>{const d=document.createElement('div');d.className='dot'+(i===0?' on':'');d.onclick=()=>goTo(i);dotsEl.appendChild(d);});
+function goTo(i){
+  if(i<0||i>=N)return;
+  slides[cur].classList.remove('active');slides[cur].classList.add('exit');
+  const p=cur;cur=i;
+  slides[cur].classList.remove('exit');slides[cur].classList.add('active');
+  setTimeout(()=>slides[p].classList.remove('exit'),420);
+  document.querySelectorAll('.dot').forEach((d,j)=>d.classList.toggle('on',j===cur));
+  sc.textContent=`${cur+1} / ${N}`;
+  prog.style.width=`${((cur+1)/N)*100}%`;
+  if(cur===7)setTimeout(updateDisplay,60);
+}
+function go(d){goTo(cur+d);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);
+  if(e.key==='Escape')goTo(0);
+});
+
+/* ══ PACK STACK (S7) ══ */
+const ps=document.getElementById('pstack');
+for(let i=0;i<6;i++){const p=document.createElement('div');p.className='pki'+(i===5?' pkr':'');ps.appendChild(p);}
+
+/* ══ CALCULATOR ══ */
+const slC=document.getElementById('slC'),slV=document.getElementById('slV'),slD=document.getElementById('slD');
+const vC=document.getElementById('vC'),vV=document.getElementById('vV'),vD=document.getElementById('vD');
+const oT=document.getElementById('oT'),oD=document.getElementById('oD'),oC=document.getElementById('oC'),oP=document.getElementById('oP');
+const sF=document.getElementById('sF'),sL=document.getElementById('sL');
+const canvas=document.getElementById('cc'),zone=document.getElementById('czn'),ctx=canvas.getContext('2d');
+let raf=null;
+
+function calcVals(){
+  const c=parseFloat(slC.value),v=parseFloat(slV.value),d=parseFloat(slD.value);
+  const tot=c*10*v,day=tot/d,cigs=Math.round(day),packs=cigs/20;
+  return{c,v,d,tot,day,cigs,packs};
+}
+
+function updateDisplay(){
+  const{c,v,d,tot,day,cigs,packs}=calcVals();
+  vC.textContent=c;vV.textContent=v;vD.textContent=d;
+  oT.textContent=Math.round(tot)+' mg';
+  oD.textContent=Math.round(day)+' mg';
+  oC.textContent=cigs;
+  oP.textContent='= '+packs.toFixed(1).replace('.',',')+' maços';
+  sF.style.width=Math.min(100,(cigs/150)*100)+'%';
+  let lbl,col;
+  if(cigs<10){lbl='BAIXO RISCO';col='var(--grn)';}
+  else if(cigs<30){lbl='RISCO MODERADO';col='var(--yel)';}
+  else if(cigs<60){lbl='ALTO RISCO';col='var(--ora)';}
+  else{lbl='RISCO CRÍTICO ⚠️';col='var(--red)';}
+  sL.textContent=lbl;sL.style.color=col;
+  renderWall(cigs);
+}
+
+/* ══ CANVAS WALL ══ */
+function renderWall(total){
+  if(raf){cancelAnimationFrame(raf);raf=null;}
+  const PER=20,CW=11,CH=42,GX=3,GY=7,PAD=7,LBL=54;
+  const ZW=zone.clientWidth||380;
+  const drawW=ZW-PAD-LBL-8;
+  const cols=Math.min(PER,Math.max(1,Math.floor(drawW/(CW+GX))));
+  const rows=Math.ceil(total/cols);
+  const rowH=CH+GY;
+  const canvH=PAD+rows*rowH+4;
+  canvas.width=ZW;canvas.height=canvH;
+  canvas.style.width=ZW+'px';canvas.style.height=canvH+'px';
+  ctx.clearRect(0,0,ZW,canvH);
+  if(!total){document.getElementById('clg').textContent='ajuste os parâmetros';return;}
+  let drawn=0;
+  const SPD=Math.max(4,Math.ceil(total/28));
+  function step(){
+    const end=Math.min(drawn+SPD,total);
+    for(let i=drawn;i<end;i++){
+      const row=Math.floor(i/cols),col=i%cols;
+      drawCig(PAD+col*(CW+GX),PAD+row*rowH,CW,CH);
+    }
+    /* row labels */
+    for(let r=0;r<rows;r++){
+      if(Math.min((r+1)*cols,total)<=end){
+        const y=PAD+r*rowH;
+        ctx.font='bold 9px Consolas,monospace';
+        ctx.fillStyle='rgba(201,164,74,0.55)';
+        ctx.textAlign='left';
+        ctx.fillText('M'+(r+1),PAD+cols*(CW+GX)+4,y+CH*.56);
+        if(r<rows-1){
+          ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=1;
+          ctx.beginPath();ctx.moveTo(PAD,y+CH+GY*.5);ctx.lineTo(PAD+cols*(CW+GX)+LBL,y+CH+GY*.5);ctx.stroke();
+        }
+      }
+    }
+    drawn=end;
+    if(drawn<total)raf=requestAnimationFrame(step);
+    else document.getElementById('clg').textContent=total+' cigarros · '+Math.ceil(total/PER)+' maços · M=maço';
+  }
+  raf=requestAnimationFrame(step);
+}
+
+function drawCig(x,y,w,h){
+  const tipH=Math.ceil(h*.22),bodyH=h-tipH;
+  const bg=ctx.createLinearGradient(x,0,x+w,0);
+  bg.addColorStop(0,'#ccccd4');bg.addColorStop(.5,'#f0eff4');bg.addColorStop(1,'#b0b0bc');
+  ctx.fillStyle=bg;rr(x,y,w,bodyH,2);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,0.07)';ctx.lineWidth=.4;
+  for(let ly=y+5;ly<y+bodyH-3;ly+=4){ctx.beginPath();ctx.moveTo(x+1,ly);ctx.lineTo(x+w-1,ly);ctx.stroke();}
+  const tg=ctx.createLinearGradient(x,0,x+w,0);
+  tg.addColorStop(0,'#8a5818');tg.addColorStop(.5,'#d4a44a');tg.addColorStop(1,'#8a5818');
+  ctx.fillStyle=tg;rr(x,y+bodyH,w,tipH,2);ctx.fill();
+  const ex=x+w/2,ey=y+3,g=ctx.createRadialGradient(ex,ey,0,ex,ey,w*.88);
+  g.addColorStop(0,'rgba(255,200,80,.95)');g.addColorStop(.35,'rgba(230,57,70,.88)');g.addColorStop(1,'rgba(230,57,70,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(ex,ey,w*.88,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,255,210,.85)';ctx.beginPath();ctx.arc(ex,ey,1.4,0,Math.PI*2);ctx.fill();
+}
+
+function rr(x,y,w,h,r){
+  if(!CanvasRenderingContext2D.prototype.roundRect){
+    ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+    ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+    ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+  } else {ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+}
+
+[slC,slV,slD].forEach(s=>s.addEventListener('input',updateDisplay));
+updateDisplay();
+
+
+</script>
+</body>
+</html>
